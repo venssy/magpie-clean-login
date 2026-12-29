@@ -225,6 +225,9 @@ let environmentJob = null;
 let environmentRequestError = "";
 let environmentBusy = false;
 let environmentTimer = null;
+// The persisted browser-engine choice (GET/PUT /api/settings). The checkbox
+// writes it; the next launch picks it up on the server side.
+let engineChoice = "camoufox";
 // The account identities the service knows about (GET /api/accounts). An
 // identity is one account directory with its pinned fingerprint; the list
 // never carries a path or a credential.
@@ -3795,6 +3798,49 @@ function renderEnvironment() {
   }
 }
 
+function renderEngineSetup() {
+  const card = byId("engine-setup");
+  if (!card) return;
+  card.hidden = false;
+  byId("engine-title").textContent = text.engineTitle;
+  byId("engine-copy").textContent = text.engineCopy;
+  byId("engine-toggle-label").textContent = text.engineToggleLabel;
+  const badge = byId("engine-badge");
+  badge.textContent = engineChoice === "cloakbrowser" ? text.engineBadgeCloak : text.engineBadgeCamoufox;
+  byId("engine-toggle").checked = engineChoice === "cloakbrowser";
+}
+
+async function loadEngineSetting() {
+  try {
+    const data = await api("api/settings");
+    if (data?.browserEngine === "cloakbrowser" || data?.browserEngine === "camoufox") {
+      engineChoice = data.browserEngine;
+    }
+  } catch {
+    // The card still renders with the default; a save error is surfaced
+    // through the toggle handler.
+  }
+  renderEngineSetup();
+}
+
+async function onEngineToggle(event) {
+  const next = event.target.checked ? "cloakbrowser" : "camoufox";
+  const previous = engineChoice;
+  engineChoice = next;
+  renderEngineSetup();
+  const errorBox = byId("engine-error");
+  try {
+    const data = await api("api/settings", { method: "PUT", body: { browserEngine: next } });
+    engineChoice = data?.browserEngine === "cloakbrowser" ? "cloakbrowser" : "camoufox";
+    errorBox.hidden = true;
+  } catch (error) {
+    engineChoice = previous;
+    errorBox.textContent = text.engineSaveFailed;
+    errorBox.hidden = false;
+  }
+  renderEngineSetup();
+}
+
 async function prepareEnvironment() {
   if (environmentBusy) return;
   environmentBusy = true;
@@ -6559,6 +6605,7 @@ byId("score-cancel").addEventListener("click", cancelScore);
 byId("environment-prepare").addEventListener("click", prepareEnvironment);
 byId("environment-cancel").addEventListener("click", cancelEnvironment);
 byId("environment-retry").addEventListener("click", prepareEnvironment);
+byId("engine-toggle").addEventListener("change", onEngineToggle);
 // The chosen method decides which fields are needed, so the field block is
 // rebuilt on every change instead of only when the dialog opens.
 byId("signin-method").addEventListener("change", () => {
@@ -6704,4 +6751,5 @@ byId("asset-delete-dialog").addEventListener("close", () => {
   setAssetDeleteError("");
 });
 
+loadEngineSetting();
 load();
