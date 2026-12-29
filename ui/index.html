@@ -149,6 +149,18 @@
             <button class="button primary" id="environment-retry" type="button" hidden>Retry</button>
           </div>
         </div>
+        <div class="setup-card" id="engine-setup" hidden>
+          <div class="setup-head">
+            <h3 id="engine-title">Browser engine</h3>
+            <span class="setup-badge" id="engine-badge">Camoufox</span>
+          </div>
+          <p class="setup-copy" id="engine-copy">Choose the browser engine used for sign-ins, checks and account browsing. The change applies to the next launch.</p>
+          <label class="check-row" for="engine-toggle">
+            <input type="checkbox" id="engine-toggle" />
+            <span id="engine-toggle-label">Use CloakBrowser (fingerprinted Chromium, one VNC-capable stack per account)</span>
+          </label>
+          <p class="form-error" id="engine-error" role="alert" hidden></p>
+        </div>
         <div class="empty" id="providers-empty">
           <svg class="empty-mark" viewBox="0 0 128 128" aria-hidden="true"><use class="brand-mark-cl" href="#brand-mark-cl"></use><use class="brand-mark-rule" href="#brand-mark-rule"></use></svg>
           <strong id="providers-empty-title">No providers yet</strong>
